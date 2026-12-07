@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HFSS Experiments — Microstrip, Hybrid Ring, Patch Antenna</title>
+<meta name="description" content="Aim, theory, design values and step-by-step Ansys HFSS procedure for microstrip line, hybrid ring coupler and probe-fed patch antenna with Optimetrics.">
+<style>
+  :root{--ink:#1c2430;--muted:#5b6675;--line:#e3e7ec;--bg:#f6f7f9;--accent:#1f5fbf;--soft:#eef3fb}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:28px 0 22px}
+  .back{font-size:14px;color:var(--accent);text-decoration:none}
+  .eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+  h1{font-size:clamp(24px,4vw,34px);line-height:1.2;margin:0 0 8px}
+  .lead{color:var(--muted);margin:0 0 16px;max-width:65ch}
+  nav.toc{display:flex;flex-wrap:wrap;gap:8px}
+  nav.toc a{background:var(--soft);color:var(--accent);text-decoration:none;padding:6px 12px;border-radius:999px;font-size:14px;font-weight:600}
+  main{padding:24px 0 56px}
+  .note{background:#fff8e6;border:1px solid #f1dca5;border-radius:10px;padding:12px 16px;font-size:14px;margin-bottom:28px}
+  section.exp{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:28px}
+  .num{display:inline-block;background:var(--accent);color:#fff;border-radius:6px;padding:2px 10px;font-size:13px;font-weight:700;margin-bottom:8px}
+  h2{font-size:22px;margin:0 0 14px;line-height:1.3}
+  h3{font-size:16px;margin:22px 0 8px;color:var(--accent)}
+  .video{position:relative;padding-top:56.25%;border-radius:10px;overflow:hidden;background:#000;margin:6px 0 18px}
+  .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  p{margin:0 0 10px}
+  ul,ol{margin:0 0 10px;padding-left:22px}
+  li{margin-bottom:5px}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 12px}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:var(--soft)}
+  code,.eq{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px}
+  .eq{display:block;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0 10px;white-space:pre-wrap}
+  .path{background:var(--soft);border-radius:4px;padding:1px 6px;font-size:13.5px}
+  footer{border-top:1px solid var(--line);padding:20px 0;font-size:14px;color:var(--muted);background:#fff}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="back" href="./">← All lab manuals</a>
+    <p class="eyebrow">Microwave &amp; Antennas Lab · Ansys HFSS</p>
+    <h1>HFSS Experiments: Details and Procedure</h1>
+    <p class="lead">Aim, theory, design values and step-by-step simulation procedure for the three HFSS demonstrations, with the demo videos alongside.</p>
+    <nav class="toc">
+      <a href="#exp1">1 · Microstrip line &amp; hybrid ring</a>
+      <a href="#exp2">2 · Probe-fed patch antenna</a>
+      <a href="#exp3">3 · Patch Optimetrics</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="note"><strong>Note:</strong> The design values use FR4 (ε<sub>r</sub> = 4.4, h = 1.6 mm, tan δ = 0.02) and 2.4 GHz as an example. If your lab sheet gives a different substrate or frequency, recalculate with the same formulas. Menu names follow recent Ansys Electronics Desktop versions and can differ slightly in older ones.</p>
+
+  <!-- ===================== EXPERIMENT 1 ===================== -->
+  <section class="exp" id="exp1">
+    <span class="num">Experiment 1</span>
+    <h2>Design and Simulation of a Microstrip Line and Hybrid Ring (Rat-Race) Coupler using HFSS</h2>
+    <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/1R0ibksPAu4" title="Microstrip Line and Hybrid Ring Coupler - HFSS Demonstration" loading="lazy" allowfullscreen></iframe></div>
+
+    <h3>Aim</h3>
+    <p>To design a 50 Ω microstrip transmission line and a hybrid ring (rat-race) coupler in Ansys HFSS, and to study their S-parameters: return loss, insertion loss, coupling and isolation.</p>
+
+    <h3>Software required</h3>
+    <p>Ansys Electronics Desktop (HFSS), PC.</p>
+
+    <h3>Theory</h3>
+    <p>A <strong>microstrip line</strong> is a conducting strip on top of a dielectric substrate with a ground plane underneath. Since the fields are partly in air and partly in the dielectric, the wave travels with an effective dielectric constant ε<sub>eff</sub> that lies between 1 and ε<sub>r</sub>. The characteristic impedance depends on the strip width W, substrate height h and ε<sub>r</sub>.</p>
+    <p>The <strong>hybrid ring (rat-race) coupler</strong> is a 180° hybrid made of a ring with a total circumference of 1.5 λ<sub>g</sub>. Going around the ring, the four ports are in the order 2, 1, 3, 4, with spacings of λ<sub>g</sub>/4 (2→1), λ<sub>g</sub>/4 (1→3), λ<sub>g</sub>/4 (3→4) and 3λ<sub>g</sub>/4 (4→2). The ring impedance is Z<sub>0</sub>√2 = 70.7 Ω and the ports are 50 Ω.</p>
+    <ul>
+      <li>Power into port 1 splits equally (−3 dB) between ports 2 and 3, which are in phase (sum, Σ). Both paths to each output differ by a whole λ<sub>g</sub>.</li>
+      <li>Port 4 is isolated, because the two paths to it differ by λ<sub>g</sub>/2 and cancel.</li>
+      <li>Power into port 4 splits equally between ports 2 and 3 with a 180° phase difference (difference, Δ), and port 1 is isolated.</li>
+    </ul>
+
+    <h3>Design equations</h3>
+    <span class="eq">ε_eff = (ε_r + 1)/2 + (ε_r − 1)/2 · [1 + 12h/W]^(−1/2)
+λ_g   = c / (f · √ε_eff)
+
+For W/h &lt; 2:   W/h = 8e^A / (e^(2A) − 2)
+  A = (Z0/60)·√((ε_r+1)/2) + ((ε_r−1)/(ε_r+1))·(0.23 + 0.11/ε_r)
+For W/h &gt; 2:   W/h = (2/π)·[B − 1 − ln(2B−1) + ((ε_r−1)/(2ε_r))·(ln(B−1) + 0.39 − 0.61/ε_r)]
+  B = 377π / (2·Z0·√ε_r)
+
+Ring mean radius  r = 1.5·λ_g / (2π)</span>
+
+    <h3>Design values (FR4, 2.4 GHz)</h3>
+    <table>
+      <tr><th>Parameter</th><th>Value</th></tr>
+      <tr><td>50 Ω line width W<sub>50</sub></td><td>3.06 mm (ε<sub>eff</sub> ≈ 3.33)</td></tr>
+      <tr><td>70.7 Ω ring width W<sub>70</sub></td><td>1.62 mm (ε<sub>eff</sub> ≈ 3.17)</td></tr>
+      <tr><td>Guided wavelength in ring λ<sub>g</sub></td><td>70.2 mm</td></tr>
+      <tr><td>Quarter-wave section λ<sub>g</sub>/4</td><td>17.5 mm</td></tr>
+      <tr><td>Ring circumference 1.5 λ<sub>g</sub></td><td>105.2 mm</td></tr>
+      <tr><td>Ring mean radius r</td><td>16.75 mm (inner 15.94 mm, outer 17.56 mm)</td></tr>
+      <tr><td>Port positions on ring</td><td>Port 2 at 0°, port 1 at 60°, port 3 at 120°, port 4 at 180°. Each 60° of arc is λ<sub>g</sub>/4, and the 180° arc from port 4 back to port 2 is 3λ<sub>g</sub>/4.</td></tr>
+    </table>
+
+    <h3>Procedure: Part A, 50 Ω microstrip line</h3>
+    <ol>
+      <li>Open Ansys Electronics Desktop. Insert a new HFSS design: <span class="path">Project → Insert HFSS Design</span>. Set the solution type to <strong>Modal</strong> (<span class="path">HFSS → Solution Type</span>) and units to mm (<span class="path">Modeler → Units</span>).</li>
+      <li><strong>Substrate:</strong> Draw a box, e.g. 40 × 30 × 1.6 mm. Rename it <code>Substrate</code> and set its material to <strong>FR4_epoxy</strong>.</li>
+      <li><strong>Ground:</strong> Draw a rectangle on the bottom face (z = 0) the same size as the substrate. Assign <span class="path">Assign Boundary → Perfect E</span>.</li>
+      <li><strong>Strip:</strong> Draw a rectangle on top (z = 1.6) of width 3.06 mm running the full length. Assign Perfect E.</li>
+      <li><strong>Air box:</strong> Draw a box around the structure, about λ<sub>0</sub>/4 larger on the sides and top (but flush with the line ends where the ports go). Set material to air and assign <span class="path">Assign Boundary → Radiation</span>.</li>
+      <li><strong>Ports:</strong> At each end, draw a vertical rectangle (port sheet) from the ground to about 6h–8h high and about 5W wide, centred on the strip. Assign <span class="path">Assign Excitation → Wave Port</span>, draw the integration line from ground to strip, and keep the port impedance renormalised to 50 Ω.</li>
+      <li><strong>Analysis setup:</strong> <span class="path">Analysis → Add Solution Setup</span>, solution frequency 2.4 GHz, max passes 15–20, max ΔS 0.02. Add a <strong>frequency sweep</strong> (Interpolating or Fast), e.g. 1–4 GHz.</li>
+      <li>Run <span class="path">HFSS → Validation Check</span>, then <span class="path">Analyze All</span>.</li>
+      <li><strong>Results:</strong> <span class="path">Results → Create Modal Solution Data Report → Rectangular Plot</span>. Plot dB(S11) and dB(S21). Check port impedance with <code>Zo(1)</code> (it should be close to 50 Ω). Plot the Smith chart of S11 and view the E-field on the substrate (<span class="path">Fields → E → Mag_E</span>).</li>
+    </ol>
+
+    <h3>Procedure: Part B, hybrid ring coupler</h3>
+    <ol>
+      <li>Create a new HFSS design (Modal, mm) and draw an FR4 substrate large enough for the ring plus feed lines, e.g. 70 × 70 × 1.6 mm, with a Perfect E ground on the bottom.</li>
+      <li><strong>Ring:</strong> Draw a circle of radius 17.56 mm (outer) and a circle of radius 15.94 mm (inner) at z = 1.6. Select outer then inner and use <span class="path">Modeler → Boolean → Subtract</span> to get the annular ring (width 1.62 mm). Tip: increase the circle's number of segments, or use true surfaces, for a smooth ring.</li>
+      <li><strong>Feed lines:</strong> Draw four 50 Ω lines (3.06 mm wide) extending radially from the ring to the substrate edge at 0°, 60°, 120° and 180°. Use <span class="path">Edit → Duplicate → Around Axis</span> (Z axis, 60°, 3 total) to place the first three, and place the fourth at 180°. Unite the ring and feed lines (<span class="path">Boolean → Unite</span>) and assign Perfect E.</li>
+      <li>Create the air box with a Radiation boundary.</li>
+      <li>Create a <strong>wave port</strong> at the outer end of each feed line (same sizing as Part A). Number them as in the design table: port 2 at 0°, port 1 at 60°, port 3 at 120°, port 4 at 180°.</li>
+      <li>Add a solution setup at 2.4 GHz and a sweep from 1.5–3.5 GHz. Validate and analyze.</li>
+      <li><strong>Results:</strong> On one rectangular plot, show dB(S11), dB(S21), dB(S31) and dB(S41). Also plot the phase difference, e.g. <code>ang_deg(S21) − ang_deg(S31)</code>, for excitation at port 1 (expect ≈ 0°) and at port 4 (expect ≈ 180°).</li>
+    </ol>
+
+    <h3>Expected results</h3>
+    <ul>
+      <li>Microstrip line: S11 below −20 dB and S21 close to 0 dB (a small loss from FR4) across the band. Port impedance ≈ 50 Ω.</li>
+      <li>Hybrid ring at 2.4 GHz: S11 below −20 dB, S21 ≈ S31 ≈ −3 dB (about −3.3 to −3.6 dB with FR4 loss), S41 (isolation) below −20 dB.</li>
+    </ul>
+
+    <h3>Tabulation</h3>
+    <table>
+      <tr><th>Frequency (GHz)</th><th>S11 (dB)</th><th>S21 (dB)</th><th>S31 (dB)</th><th>S41 (dB)</th><th>∠S21 − ∠S31 (°)</th></tr>
+      <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>
+    </table>
+
+    <h3>Result</h3>
+    <p>A 50 Ω microstrip line and a hybrid ring coupler were designed and simulated in HFSS. Equal power division between ports 2 and 3 and isolation at port 4 were observed near the design frequency.</p>
+  </section>
+
+  <!-- ===================== EXPERIMENT 2 ===================== -->
+  <section class="exp" id="exp2">
+    <span class="num">Experiment 2</span>
+    <h2>Design and Simulation of a Probe-Fed (Coaxial-Fed) Rectangular Microstrip Patch Antenna using HFSS</h2>
+    <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/9jSrxZI2RZE" title="Probe-Fed Patch + Optimetrics - HFSS Demonstration" loading="lazy" allowfullscreen></iframe></div>
+
+    <h3>Aim</h3>
+    <p>To design a coaxial probe-fed rectangular microstrip patch antenna at 2.4 GHz in Ansys HFSS, and to obtain its return loss, VSWR, input impedance, radiation pattern and gain.</p>
+
+    <h3>Software required</h3>
+    <p>Ansys Electronics Desktop (HFSS), PC.</p>
+
+    <h3>Theory</h3>
+    <p>A microstrip patch antenna is a metal patch on a grounded dielectric substrate. It radiates mainly from the fringing fields at its two open (radiating) edges, separated by roughly λ<sub>g</sub>/2. The patch length L sets the resonant frequency, and the width W affects radiation efficiency and input resistance.</p>
+    <p>In a <strong>probe (coaxial) feed</strong>, the inner conductor of a coax passes through the ground and substrate and connects to the patch. The outer conductor connects to the ground. Input resistance is highest at the radiating edge and falls to zero at the centre, roughly as R(y) = R<sub>edge</sub>·cos²(πy/L). So moving the probe along the length lets you match to 50 Ω without a separate matching network.</p>
+
+    <h3>Design equations</h3>
+    <span class="eq">W     = c / (2f) · √(2 / (ε_r + 1))
+ε_eff = (ε_r + 1)/2 + (ε_r − 1)/2 · (1 + 12h/W)^(−1/2)
+ΔL    = 0.412h · [(ε_eff + 0.3)(W/h + 0.264)] / [(ε_eff − 0.258)(W/h + 0.8)]
+L     = c / (2f·√ε_eff) − 2ΔL
+Ground / substrate ≥ (L + 6h) × (W + 6h)
+Probe position: R(y0) = R_edge · cos²(π·y0 / L) = 50 Ω</span>
+
+    <h3>Design values (FR4, 2.4 GHz)</h3>
+    <table>
+      <tr><th>Parameter</th><th>Value</th></tr>
+      <tr><td>Patch width W</td><td>38.04 mm</td></tr>
+      <tr><td>Effective dielectric constant ε<sub>eff</sub></td><td>4.09</td></tr>
+      <tr><td>Length extension ΔL</td><td>0.74 mm</td></tr>
+      <tr><td>Patch length L</td><td>29.44 mm</td></tr>
+      <tr><td>Minimum ground plane</td><td>39.0 × 47.6 mm (≈ 60 × 60 mm is common)</td></tr>
+      <tr><td>Probe offset (starting guess)</td><td>≈ 5 mm from patch centre along L (≈ 9.8 mm in from the edge), then tune with Optimetrics</td></tr>
+      <tr><td>Coax (50 Ω, Teflon)</td><td>inner radius 0.6 mm, outer radius ≈ 2.0 mm (b/a ≈ 3.3 for ε<sub>r</sub> = 2.1)</td></tr>
+    </table>
+
+    <h3>Procedure</h3>
+    <ol>
+      <li>Insert a new HFSS design (Modal, mm). Create design variables via <span class="path">HFSS → Design Properties → Add</span>: <code>W = 38.04mm</code>, <code>L = 29.44mm</code>, <code>h = 1.6mm</code>, <code>feed = 5mm</code>, <code>Lg = 60mm</code>, <code>Wg = 60mm</code>. Using variables makes the Optimetrics step possible later.</li>
+      <li><strong>Substrate:</strong> Box centred at the origin: position (−Wg/2, −Lg/2, 0), size (Wg, Lg, h). Material FR4_epoxy.</li>
+      <li><strong>Ground:</strong> Rectangle at z = 0, size Wg × Lg. Assign Perfect E.</li>
+      <li><strong>Patch:</strong> Rectangle at z = h, position (−W/2, −L/2), size W × L. Assign Perfect E.</li>
+      <li><strong>Coax feed:</strong>
+        <ul>
+          <li>Draw a cylinder <code>Probe</code> (radius 0.6 mm) at (0, feed, 0), from z = 0 up to z = h. Material: PEC (or copper).</li>
+          <li>Draw a cylinder <code>Coax</code> (radius 2.0 mm) at (0, feed, 0) going downward, height −5 mm. Material: Teflon (tm). Draw a matching inner cylinder (radius 0.6 mm, height −5 mm) as PEC for the coax pin.</li>
+          <li>Draw a circle (radius 2.0 mm) at (0, feed, 0) on the ground plane and subtract it from the ground, so the coax opening isn't shorted. Keep the original when subtracting if needed.</li>
+        </ul>
+      </li>
+      <li><strong>Port:</strong> Draw a circle (radius 2.0 mm) at the bottom of the coax (z = −5 mm). Assign <span class="path">Assign Excitation → Wave Port</span> with an integration line from the inner conductor's edge to the outer edge (from radius 0.6 mm to 2.0 mm). A lumped port at the probe base is a simpler alternative.</li>
+      <li><strong>Air box / radiation boundary:</strong> Draw a box at least λ<sub>0</sub>/4 (≈ 31 mm at 2.4 GHz) away from the antenna on all sides. Material air, <span class="path">Assign Boundary → Radiation</span>.</li>
+      <li><strong>Far-field setup:</strong> <span class="path">HFSS → Radiation → Insert Far Field Setup → Infinite Sphere</span> (φ 0–360°, θ −180–180°, step 2°).</li>
+      <li><strong>Analysis:</strong> Solution setup at 2.4 GHz (max passes 15–20, ΔS 0.02). Frequency sweep 1.5–3.5 GHz (Interpolating, step 0.01 GHz). Validate and analyze.</li>
+      <li><strong>Results:</strong>
+        <ul>
+          <li>Return loss: dB(S(1,1)) versus frequency. Note f<sub>r</sub>, the minimum S11 and the −10 dB bandwidth.</li>
+          <li>VSWR: <code>VSWR(1)</code>, which should be below 2 in the band.</li>
+          <li>Input impedance: <code>re(Z(1,1))</code> and <code>im(Z(1,1))</code>, or a Smith chart.</li>
+          <li>Radiation pattern: <span class="path">Results → Create Far Fields Report → Radiation Pattern</span>, plot dB(GainTotal) in the E-plane (φ = 90°, along L) and H-plane (φ = 0°).</li>
+          <li>3D gain: <span class="path">Create Far Fields Report → 3D Polar Plot</span>. Note the peak gain and directivity.</li>
+          <li>Surface current on the patch: <span class="path">Fields → J → Mag_Jsurf</span>.</li>
+        </ul>
+      </li>
+      <li>If f<sub>r</sub> is off from 2.4 GHz or S11 is not below −10 dB, tune <code>L</code> (frequency) and <code>feed</code> (matching). Experiment 3 automates this.</li>
+    </ol>
+
+    <h3>Expected results</h3>
+    <ul>
+      <li>Resonance near 2.4 GHz with S11 below −15 dB after tuning, and a −10 dB bandwidth of roughly 50–80 MHz (2–3 %) on 1.6 mm FR4.</li>
+      <li>Broadside radiation pattern with a peak gain of about 2–4 dBi (low because FR4 is lossy).</li>
+    </ul>
+
+    <h3>Tabulation</h3>
+    <table>
+      <tr><th>Resonant freq. (GHz)</th><th>S11 min (dB)</th><th>−10 dB bandwidth (MHz)</th><th>VSWR</th><th>Z<sub>in</sub> (Ω)</th><th>Peak gain (dBi)</th></tr>
+      <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>
+    </table>
+
+    <h3>Result</h3>
+    <p>A probe-fed rectangular patch antenna was designed and simulated in HFSS. Its resonant frequency, return loss, bandwidth, VSWR, impedance and radiation pattern were obtained.</p>
+  </section>
+
+  <!-- ===================== EXPERIMENT 3 ===================== -->
+  <section class="exp" id="exp3">
+    <span class="num">Experiment 3</span>
+    <h2>Parametric Analysis and Optimization of a Patch Antenna using HFSS Optimetrics</h2>
+    <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/F2uf-W0Vi5M" title="Patch Optimetrics - HFSS" loading="lazy" allowfullscreen></iframe></div>
+
+    <h3>Aim</h3>
+    <p>To study how patch length and feed position affect the resonant frequency and matching of a microstrip patch antenna, using a parametric sweep in HFSS Optimetrics. Then use the optimizer to find dimensions that resonate at 2.4 GHz with the best return loss.</p>
+
+    <h3>Theory</h3>
+    <p><strong>Optimetrics</strong> is the HFSS module for automated design studies. It changes design variables and re-solves the model for each value.</p>
+    <ul>
+      <li><strong>Parametric sweep</strong> solves for every value in a range, for example L from 28 to 31 mm. You can then plot all the S11 curves together and see the trend.</li>
+      <li><strong>Optimization</strong> changes the variables automatically to minimise a cost function you define, for example S11 at 2.4 GHz. It uses an algorithm such as Quasi-Newton, Sequential Nonlinear Programming or a genetic algorithm.</li>
+      <li><strong>Sensitivity / tuning</strong> show how much each variable affects the result, and let you move a variable by hand with a slider.</li>
+    </ul>
+    <p>Expected trends: a longer L lowers the resonant frequency (f<sub>r</sub> ∝ 1/L). Moving the probe towards the edge raises the input resistance, and moving it towards the centre lowers it, so there is one feed position where the match is best.</p>
+
+    <h3>Procedure: Parametric sweep</h3>
+    <ol>
+      <li>Open the probe-fed patch design from Experiment 2. Make sure L, W and feed are <strong>design variables</strong>, not fixed numbers. Check under <span class="path">HFSS → Design Properties</span>.</li>
+      <li><span class="path">Optimetrics → Add → Parametric</span>. Click <strong>Add</strong>, choose variable <code>L</code>, type <strong>Linear Step</strong>, start 28 mm, stop 31 mm, step 0.5 mm.</li>
+      <li>In the <strong>Options</strong> tab, tick <em>Save Fields and Mesh</em> if you want to view fields for each case. Tick <em>Copy geometrically equivalent meshes</em> to save time.</li>
+      <li>Right-click the parametric setup and choose <strong>Analyze</strong>. HFSS solves the model once per L value.</li>
+      <li>Plot dB(S(1,1)) against frequency. In the report's <strong>Families</strong> tab, set L to <em>All</em>. You get one S11 curve per L. Note how f<sub>r</sub> shifts.</li>
+      <li>Repeat with a second parametric setup sweeping <code>feed</code> (e.g. 2 mm to 10 mm, step 1 mm) at the best L. Pick the feed value with the deepest S11 dip.</li>
+      <li>Optional: sweep both L and feed together (a grid). This gives every combination but takes longer.</li>
+    </ol>
+
+    <h3>Procedure: Optimization</h3>
+    <ol>
+      <li>Allow the variables to be optimised: <span class="path">HFSS → Design Properties</span>, choose the <strong>Optimization</strong> view, tick <em>Include</em> for <code>L</code> and <code>feed</code>, and set limits (e.g. L 28–31 mm, feed 2–10 mm).</li>
+      <li><span class="path">Optimetrics → Add → Optimization</span>. Choose an optimizer, e.g. <em>Quasi Newton</em> or <em>Sequential Nonlinear Programming</em>, and set the max iterations (e.g. 20).</li>
+      <li><strong>Goals:</strong> click <em>Setup Calculations</em>, choose <code>dB(S(1,1))</code>, and set the calculation range to Freq = 2.4 GHz. Set condition <strong>&lt;=</strong> and goal <strong>−25</strong> (dB), weight 1. You can add a second goal, such as S11 ≤ −10 dB over 2.38–2.42 GHz, for bandwidth.</li>
+      <li>In the Variables tab, check the starting values and step sizes.</li>
+      <li>Run the optimization. HFSS shows the cost against iteration. When it converges, view the best variable values under <span class="path">Optimetrics → View Analysis Result</span>.</li>
+      <li>Apply the best values to the nominal design (<em>Apply</em> button), then re-run the normal solution and sweep.</li>
+      <li>Plot final S11, VSWR, Smith chart and radiation pattern to confirm the design.</li>
+    </ol>
+
+    <h3>Observation table: Parametric sweep</h3>
+    <table>
+      <tr><th>Patch length L (mm)</th><th>Resonant freq. (GHz)</th><th>S11 min (dB)</th></tr>
+      <tr><td>28.0</td><td></td><td></td></tr>
+      <tr><td>28.5</td><td></td><td></td></tr>
+      <tr><td>29.0</td><td></td><td></td></tr>
+      <tr><td>29.5</td><td></td><td></td></tr>
+      <tr><td>30.0</td><td></td><td></td></tr>
+      <tr><td>30.5</td><td></td><td></td></tr>
+      <tr><td>31.0</td><td></td><td></td></tr>
+    </table>
+    <table>
+      <tr><th>Feed offset (mm)</th><th>S11 at f<sub>r</sub> (dB)</th><th>Re(Z<sub>in</sub>) (Ω)</th></tr>
+      <tr><td>&nbsp;</td><td></td><td></td></tr>
+      <tr><td>&nbsp;</td><td></td><td></td></tr>
+    </table>
+
+    <h3>Result</h3>
+    <p>The effect of patch length and feed position was studied with a parametric sweep. Resonant frequency falls as L increases, and there is an optimum feed position for the best match. Optimization gave L = ____ mm and feed = ____ mm, resonating at ____ GHz with S11 = ____ dB.</p>
+
+    <h3>Viva questions</h3>
+    <ol>
+      <li>Why is the effective dielectric constant of a microstrip line less than ε<sub>r</sub>?</li>
+      <li>Why is the rat-race ring 1.5 λ<sub>g</sub> long, and why is its impedance Z<sub>0</sub>√2?</li>
+      <li>What is the difference between a wave port and a lumped port in HFSS?</li>
+      <li>Why must the radiation boundary be at least λ/4 away from the antenna?</li>
+      <li>How does moving the probe feed change the input impedance of a patch?</li>
+      <li>Why does an FR4 patch have low gain and narrow bandwidth?</li>
+      <li>What is the difference between a parametric sweep and optimization in Optimetrics?</li>
+    </ol>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">ECE Lab Manuals · RV College of Engineering, Bengaluru · <a href="./">Back to lab manuals</a></div>
+</footer>
+</body>
+</html>
