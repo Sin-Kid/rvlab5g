@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ECE Lab Manuals — RV College of Engineering</title>
-<meta name="description" content="ECE lab manuals and observation sheets: Principles of Digital Communication Systems lab manual (EC353AI) and Microwave lab data sheets.">
+<meta name="description" content="ECE lab manuals and observation sheets: Antennas and 5G Cellular Communication lab manual (EC372IA) and Microwave lab data sheets.">
 <style>
   :root{--ink:#1c2430;--muted:#5b6675;--line:#e3e7ec;--bg:#f6f7f9;--accent:#1f5fbf}
   *{box-sizing:border-box}
@@ -54,15 +54,14 @@
 <main class="wrap">
   <section class="cards">
     <article class="card">
-      <img src="assets/cover-dcs.jpg" alt="Cover of the Digital Communication Systems lab manual">
+      <img src="assets/cover-antennas-5g.jpg" alt="Cover of the Antennas and 5G Cellular Communication lab manual">
       <div>
-        <h2>Principles of Digital Communication Systems Lab (EC353AI)</h2>
-        <p>5th semester lab manual and observation book, 2026-27. Covers M-PSK, M-QAM, ISI, equalization, spread spectrum, fading channels and USRP SDR experiments.</p>
-        <ul class="meta"><li>81 pages</li><li>PDF 6.7 MB</li><li>Word 8.3 MB</li></ul>
+        <h2>Antennas and 5G Cellular Communication Lab (EC372IA)</h2>
+        <p>7th semester lab manual and observation book, 2026-27. Covers the reflex klystron, horn and patch antennas, HFSS design, RADAR, and 5G Toolbox experiments in MATLAB.</p>
+        <ul class="meta"><li>111 pages</li><li>PDF 8.3 MB</li></ul>
         <div class="actions">
-          <button class="btn primary" data-show="dcs">Read</button>
-          <a class="btn ghost" href="assets/dcs-lab-manual-2026.pdf" download>PDF</a>
-          <a class="btn ghost" href="assets/dcs-lab-manual-2026.docx" download>Word</a>
+          <button class="btn primary" data-show="a5g">Read</button>
+          <a class="btn ghost" href="assets/antennas-5g-lab-manual-2026.pdf" download>PDF</a>
         </div>
       </div>
     </article>
@@ -99,7 +98,7 @@
 
   <a class="hfss" href="hfss.html">
     <span>
-      <strong>HFSS experiments: details and procedure</strong>
+      <strong>HFSS Experiments 3 &amp; 4: details and procedure</strong>
       Microstrip line &amp; hybrid ring coupler · Probe-fed patch antenna · Patch Optimetrics, each with its demo video
     </span>
     <span class="go">Open →</span>
@@ -107,16 +106,16 @@
 
   <section id="reader">
     <div class="viewer-head">
-      <h2 id="reader-title">Principles of Digital Communication Systems Lab</h2>
+      <h2 id="reader-title">Antennas and 5G Cellular Communication Lab</h2>
       <div class="tabs" role="tablist">
-        <button role="tab" data-show="dcs" aria-selected="true">DCS Lab Manual</button>
+        <button role="tab" data-show="a5g" aria-selected="true">Antennas &amp; 5G Manual</button>
         <button role="tab" data-show="mw" aria-selected="false">Microwave Data Sheet</button>
       </div>
     </div>
     <div class="viewer">
-      <iframe id="pdf" src="assets/dcs-lab-manual-2026.pdf#view=FitH" title="PDF viewer"></iframe>
+      <iframe id="pdf" src="assets/antennas-5g-lab-manual-2026.pdf#view=FitH" title="PDF viewer"></iframe>
     </div>
-    <p class="note">If the viewer doesn't show on your phone, <a id="open-link" href="assets/dcs-lab-manual-2026.pdf" target="_blank" rel="noopener">open the PDF in a new tab</a>. The microwave sheet is a large scan and may take a moment to load.</p>
+    <p class="note">If the viewer doesn't show on your phone, <a id="open-link" href="assets/antennas-5g-lab-manual-2026.pdf" target="_blank" rel="noopener">open the PDF in a new tab</a>. The microwave sheet is a large scan and may take a moment to load.</p>
   </section>
 </main>
 
@@ -126,7 +125,7 @@
 
 <script>
   const docs = {
-    dcs: {title: "Principles of Digital Communication Systems Lab", file: "assets/dcs-lab-manual-2026.pdf"},
+    a5g: {title: "Antennas and 5G Cellular Communication Lab", file: "assets/antennas-5g-lab-manual-2026.pdf"},
     mw:  {title: "Microwave Lab — Observation / Data Sheet", file: "assets/lab-manual-data-sheet.pdf"}
   };
   function show(key, scroll) {
